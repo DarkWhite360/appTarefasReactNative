@@ -8,6 +8,21 @@ function Login({ navigation }) {
     const [email, setEmail] = useState('antonio@gmail.com');
     const [senha, setSenha] = useState('123456');
 
+    const verificarToken = async () => {
+        try {
+            const tokenSalvo = await AsyncStorage.getItem('token');
+            if(tokenSalvo) {
+                navigation.replace('Main');
+            }
+        } catch (error) {
+            console.log("Erro ao verificar o token: ", error);
+        }
+    }
+
+    useEffect(()=>{
+        verificarToken();
+    }, []);
+    
     const entrar = async () => {
         if (!email || !senha) {
             Alert.alert("Atenção", "Preencha todos os campos para continuar.");
@@ -19,10 +34,12 @@ function Login({ navigation }) {
                 email,
                 senha
             });
-
             const usuario = JSON.stringify(response.data)
-            //const tokenAPI = '123456';
             const tokenAPI = response.data.token;
+            
+            if(!tokenAPI){
+                Alert.alert("Erro", "Token não retornado pela API!!");
+            }
 
             await AsyncStorage.setItem('token', tokenAPI);
             await AsyncStorage.setItem('usuario', usuario);
