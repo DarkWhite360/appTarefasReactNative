@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity } from "react-native";
 import api from "../../service/api";
+import { Picker } from '@react-native-picker/picker';
 
 function EditarTarefa({ route }) {
     const id = route.params.item.id;

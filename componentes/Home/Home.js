@@ -3,6 +3,7 @@ import ListarTarefas from "../Tarefa/ListarTarefas"
 import api from "../../service/api";
 import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function Home() {
 
@@ -11,6 +12,7 @@ function Home() {
     const [filtroConcluido, setFiltroConcluido] = useState([])
     const [filtroPendente, setFiltroPendente] = useState([])
 
+    
     const buscarTarefa = async () => {
         try {
             const resposta = await api.get("/tarefas");
@@ -26,12 +28,12 @@ function Home() {
             setFiltroPendente(pendente);
 
         } catch (error) {
-            console.log("Erro ao buscar serviço: " + error.response.data.mensagem);
+            console.log("Erro ao buscar serviço: " + error.response?.data.mensagem || error.message);
         } finally {
             console.log("Busca de tarefas finalziada!!");
         }
     }
-
+    
     useEffect(() => {
         buscarTarefa()
     }, [])

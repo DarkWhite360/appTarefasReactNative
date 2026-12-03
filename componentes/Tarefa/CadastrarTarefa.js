@@ -1,41 +1,95 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Alert, Text, View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import api from "../../service/api";
 import { Picker } from '@react-native-picker/picker';
-import { useNavigation } from "@react-navigation/native";
+
 function CadastrarTarefa({ navigation }) {
-    const navigate = useNavigation();
-    const [titulo, setTitulo] = useState();
-    const [descricao, setDescricao] = useState();
-    const [observacao, setObservacao] = useState();
-    const [preco, setPreco] = useState();
-    const [prioridade, setPrioridade] = useState();
-    const [dataLimite, setDataLimite] = useState();
-    const [status, setStatus] = useState();
-    const [id_responsavel, setResponsavel] = useState();
+
+    const [titulo, setTitulo] = useState("");
+    const [descricao, setDescricao] = useState("");
+    const [observacao, setObservacao] = useState("");
+    const [preco, setPreco] = useState("");
+    const [prioridade, setPrioridade] = useState("MÉDIA");
+    const [dataLimite, setDataLimite] = useState("");
+    const [status, setStatus] = useState("PENDENTE");
+    const [responsaveis, setResponsaveis] = useState([]);
+    const [id_responsavel, setResponsavel] = useState("");
 
 
     const cadastrar = async () => {
-        console.log(titulo, descricao)
-        if (!titulo.trim() || !descricao.trim() || !id_responsavel.trim()) {
-            Alert.alert("Atenção", "Os campos são obrigatórios");
-            console.log("Os campos são obrigatórios!");
+
+        if (
+            !titulo.trim() ||
+            !descricao.trim() ||
+            !prioridade ||
+            !id_responsavel.trim()
+        ) {
+            Alert.alert("Atenção", "Preencha os campos obrigatórios.");
             return;
         }
 
         try {
 
-            await api.post("/tarefas", { titulo, descricao, id_responsavel, observacao, preco, prioridade, dataLimite, status });
-            console.log("Sucesso!!");
+            const dadosTarefa = {
+                titulo,
+                descricao,
+                observacao,
+                preco: preco ? Number(preco) : 0,
+                prioridade,
+                dataLimite: dataLimite || null,
+                status,
+                id_responsavel: Number(id_responsavel)
+            };
 
-            Alert.alert("Sucesso", "Tarefa cadastrada com sucesso!!!", [
-                { text: "OK", onPress: () => navigation.GoBack() }
-            ]);
+            const resposta = await api.post("/tarefas", dadosTarefa);
+
+            console.log("Tarefa cadastrada:", resposta.data);
+
+            Alert.alert(
+                "Sucesso",
+                "Tarefa cadastrada com sucesso!",
+                [
+                    {
+                        text: "OK",
+                        onPress: () => navigation.goBack()
+                    }
+                ]
+            );
+
         } catch (error) {
-            Alert.alert("Erro", "Erro ao cadastrar a tarefa!!!");
-            console.log("Erro ao cadastrar tarefa!!!", error.response.data.mensagem);
+
+            console.log(
+                "Erro ao cadastrar tarefa:",
+                error.response?.data || error.message
+            );
+
+            Alert.alert(
+                "Erro",
+                error.response?.data?.mensagem ||
+                "Não foi possível cadastrar a tarefa."
+            );
         }
-    }
+    };
+
+    const buscarResponsaveis = async () => {
+        try {
+            const resposta = await api.get("/responsaveis");
+
+            setResponsaveis(resposta.data);
+
+            console.log("Responsáveis carregados:", resposta.data);
+
+        } catch (error) {
+            console.log(
+                "Erro ao buscar responsáveis:",
+                error.response?.data?.mensagem || error.message
+            );
+        }
+    };
+
+    useEffect(() => {
+        buscarResponsaveis();
+    }, []);
 
     return (
 
@@ -89,7 +143,7 @@ function CadastrarTarefa({ navigation }) {
                         style={estilo.input}
                     >
                         <Picker.Item label="ALTA" value="ALTA" />
-                        <Picker.Item label="MEDIA" value="MEDIA" />
+                        <Picker.Item label="MÉDIA" value="MÉDIA" />
                         <Picker.Item label="BAIXA" value="BAIXA" />
                     </Picker>
 
@@ -108,15 +162,32 @@ function CadastrarTarefa({ navigation }) {
                     >
                         <Picker.Item label="PENDENTE" value="PENDENTE" />
                         <Picker.Item label="EM_ANDAMENTO" value="EM_ANDAMENTO" />
-                        <Picker.Item label="CONCLUIDA" value="CONCLUIDA" />
+                        <Picker.Item label="CONCLUÍDO" value="CONCLUIDO" />
                     </Picker>
 
-                    <Text style={estilo.rotulo}>Responsavel:</Text>
-                    <TextInput
-                        value={id_responsavel}
-                        onChangeText={setResponsavel}
+                    <Text style={estilo.rotulo}>Responsável:</Text>
+
+                    <Picker
+                        selectedValue={id_responsavel}
+                        onValueChange={(itemValue) => {
+                            setResponsavel(itemValue);
+                            console.log("ID do responsável selecionado:", itemValue);
+                        }}
                         style={estilo.input}
-                    />
+                    >
+                        <Picker.Item
+                            label="Selecione um responsável"
+                            value=""
+                        />
+
+                        {responsaveis.map((item) => (
+                            <Picker.Item
+                                key={item.id}
+                                label={item.nome}
+                                value={String(item.id)}
+                            />
+                        ))}
+                    </Picker>
 
 
                 </View>

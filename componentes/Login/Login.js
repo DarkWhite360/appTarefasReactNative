@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Alert, Text, View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import api from "../../service/api";
 
-
 function Login({ navigation }) {
     const [email, setEmail] = useState('antonio@gmail.com');
     const [senha, setSenha] = useState('123456');
-
+    /*
     const verificarToken = async () => {
         try {
             const tokenSalvo = await AsyncStorage.getItem('token');
@@ -22,7 +21,7 @@ function Login({ navigation }) {
     useEffect(()=>{
         verificarToken();
     }, []);
-    
+    */
     const entrar = async () => {
         if (!email || !senha) {
             Alert.alert("Atenção", "Preencha todos os campos para continuar.");

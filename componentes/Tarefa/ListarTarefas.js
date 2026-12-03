@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import api from "../../service/api.js";
 
 
@@ -9,29 +9,33 @@ export default function ListarTarefas({ navigation }) {
 
     const [tarefas, setTarefas] = useState([]);
 
-    
+
     const buscarTarefa = async () => {
         try {
+
             const resposta = await api.get("/tarefas");
+
             setTarefas(resposta.data);
-            
+            console.log(resposta.data);
         } catch (error) {
-            console.log("Erro ao buscar serviço: " + error.response.data.mensagem);
+            console.log("Erro ao buscar serviço: " + (error.response?.data?.mensagem || error.message));
+        } finally {
+            console.log("Busca de tarefas finalizada.");
         }
     }
 
     useEffect(() => {
         buscarTarefa();
     }, []);
-    
+
     return (
         <View style={estilo.container}>
             <View style={estilo.todo}>
                 <View style={estilo.topo}>
                     <Text style={estilo.textoTopo}>Gerenciador de Tarefas</Text>
                     <TouchableOpacity style={estilo.botaoCadastrar}
-                        onPress ={()=> navigation.navigate('CadastrarTarefa')}>
-                            <Text style={estilo.textoBotao}>+ Nova Tarefa</Text>
+                        onPress={() => navigation.navigate('CadastrarTarefa')}>
+                        <Text style={estilo.textoBotao}>+ Nova Tarefa</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -189,7 +193,7 @@ const estilo = StyleSheet.create({
         flex: 1,
         height: 38,
         width: 130,
-        marginBottom:10,
+        marginBottom: 10,
         backgroundColor: '#190d75',
         borderRadius: 8,
         justifyContent: 'center',
