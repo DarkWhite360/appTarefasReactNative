@@ -19,6 +19,11 @@ import CadastrarResponsavel from './componentes/Responsavel/CadastrarResponsavel
 import ListarResponsavel from './componentes/Responsavel/ListarResponsavel';
 import EditarResponsavel from './componentes/Responsavel/EditarResponsavel';
 
+import React, { useEffect, useState } from 'react';
+import { View, ActivityIndicator, StyleSheet} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
