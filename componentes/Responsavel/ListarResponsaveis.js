@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import api from "../../service/api.js";
 
 export default function ListarResponsaveis({ navigation }) {
@@ -9,55 +10,84 @@ export default function ListarResponsaveis({ navigation }) {
     const buscarResponsavel = async () => {
         try {
             const resposta = await api.get("/responsaveis");
-            setResponsaveis (resposta.data);
+            setResponsaveis(resposta.data);
             console.log(resposta.data)
-        } catch(error){
+        } catch (error) {
             console.log("Erro ao buscar responsáveis: " + error.response.data.mensagem);
         }
     }
 
-    useEffect(() =>{
-        buscarResponsavel();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            buscarResponsavel();
+        }, [])
+    );
 
-    return(
+    const excluirResponsavel = async (id) => {
+        try {
+            const resposta = await api.delete(`/responsaveis/${id}`);
+
+            console.log(resposta.data.mensagem);
+
+            setResponsaveis((responsaveisAtuais) =>
+                responsaveisAtuais.filter((item) => item.id !== id)
+            );
+
+        } catch (error) {
+            console.log(
+                "Erro ao excluir responsável:",
+                error.response?.data?.mensagem || error.message
+            );
+        }
+    };
+
+    const confirmarExclusao = (id) => {
+        const confirmar = window.confirm(
+            "Tem certeza que deseja excluir este responsável?"
+        );
+
+        if (confirmar) {
+            excluirResponsavel(id);
+        }
+    };
+
+    return (
         <View style={estilo.container}>
-            
-                <View style={estilo.topo}>
-                    <Text style={estilo.textoTopo}>Lista de Responsaveis</Text>
-                    <TouchableOpacity style={estilo.botaoCadastrar}
-                        onPress ={()=> navigation.navigate('CadastrarResponsavel')}>
-                            <Text style={estilo.textoBotao}>+ Novo Responsável</Text>
-                    </TouchableOpacity>
-                </View>
 
-                <ScrollView contentContainerStyle={estilo.listaResponsavel}>
-                    {
-                        responsaveis.map((item) => (
-                            <View key ={item.id} style={estilo.itemLista}>
-                                <Text style={estilo.responsavel}>Responsável: {item.nome}</Text>
-                                <Text style={estilo.responsavel}>Departamento: {item.departamento}</Text>
-                                <Text style={estilo.responsavel}>Cargo: {item.cargo}</Text>
-                                
-                                <View style={estilo.acoes}>
+            <View style={estilo.topo}>
+                <Text style={estilo.textoTopo}>Lista de Responsaveis</Text>
+                <TouchableOpacity style={estilo.botaoCadastrar}
+                    onPress={() => navigation.navigate('CadastrarResponsavel')}>
+                    <Text style={estilo.textoBotao}>+ Novo Responsável</Text>
+                </TouchableOpacity>
+            </View>
 
-                                    <TouchableOpacity style={estilo.botaoVerMais} onPress={()=> navigation.navigate('ListarResponsavel' ,{item})}>
-                                        <Text style={estilo.textoBotao}>Ver Mais</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={estilo.botaoEditar} onPress={()=> navigation.navigate('EditarResponsavel' ,{item})}>
-                                        <Text style={estilo.textoBotao}>Editar</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={estilo.botaoExcluir}>
-                                        <Text style={estilo.textoBotao}>Excluir</Text>
-                                    </TouchableOpacity>  
+            <ScrollView contentContainerStyle={estilo.listaResponsavel}>
+                {
+                    responsaveis.map((item) => (
+                        <View key={item.id} style={estilo.itemLista}>
+                            <Text style={estilo.responsavel}>Responsável: {item.nome}</Text>
+                            <Text style={estilo.responsavel}>Departamento: {item.departamento}</Text>
+                            <Text style={estilo.responsavel}>Cargo: {item.cargo}</Text>
 
-                                </View>
+                            <View style={estilo.acoes}>
+
+                                <TouchableOpacity style={estilo.botaoVerMais} onPress={() => navigation.navigate('ListarResponsavel', { item })}>
+                                    <Text style={estilo.textoBotao}>Ver Mais</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity style={estilo.botaoEditar} onPress={() => navigation.navigate('EditarResponsavel', { item })}>
+                                    <Text style={estilo.textoBotao}>Editar</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity style={estilo.botaoExcluir} onPress={() => confirmarExclusao(item.id)}>
+                                    <Text style={estilo.textoBotao}>Excluir</Text>
+                                </TouchableOpacity>
                             </View>
-                        ))
-                    }
-                </ScrollView>
+                        </View>
+                    ))
+                }
+            </ScrollView>
 
-            
+
 
         </View>
     )
@@ -188,7 +218,7 @@ const estilo = StyleSheet.create({
         flex: 1,
         height: 38,
         width: 150,
-        marginBottom:10,
+        marginBottom: 10,
         backgroundColor: '#190d75',
         borderRadius: 8,
         justifyContent: 'center',

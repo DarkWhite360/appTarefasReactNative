@@ -1,30 +1,70 @@
 import { useState } from "react";
-import { Alert, Text, View, StyleSheet, ScrollView, TouchableOpacity, TextInput} from "react-native";
+import { Alert, Text, View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { Picker } from '@react-native-picker/picker';
 import api from "../../service/api";
 
-function CadastrarResponsavel({navigation}){
+function CadastrarResponsavel({ navigation }) {
 
-    const[nome, setNome] = useState();
-    const[email, setEmail] = useState();
-    const[telefone, setTelefone] = useState();
-    const[senha, setSenha] = useState();
-    const[foto, setFoto] = useState();
-    const[cargo, setCargo] = useState();
-    const[status, setStatus] = useState();
-    const[departamento, setDepartamento] = useState();
+    const [nome, setNome] = useState("");
+    const [email, setEmail] = useState("");
+    const [telefone, setTelefone] = useState("");
+    const [senha, setSenha] = useState("");
+    const [foto, setFoto] = useState("");
+    const [cargo, setCargo] = useState("OUTRO");
+    const [status, setStatus] = useState("ATIVO");
+    const [departamento, setDepartamento] = useState("OUTRO");
+
+    const cadastrar = async () => {
+
+        if (!nome.trim() || !email.trim() || !senha.trim()) {
+            Alert.alert(
+                "Atenção",
+                "Nome, e-mail e senha são obrigatórios."
+            );
+            return;
+        }
+
+        try {
+
+            const dadosResponsavel = {
+                nome,
+                email,
+                telefone: telefone || null,
+                senha,
+                foto: foto || null,
+                cargo,
+                status,
+                departamento
+            };
+
+            const resposta = await api.post("/responsaveis", dadosResponsavel);
+
+            console.log(resposta.data.mensagem);
+
+            navigation.goBack();
+
+        } catch (error) {
+
+            console.log(
+                "Erro ao cadastrar responsável:",
+                error.response?.data || error.message
+            );
+
+            Alert.alert(
+                "Erro",
+                error.response?.data?.mensagem ||
+                "Não foi possível cadastrar o responsável."
+            );
+        }
+    };
 
     return (
 
         <View style={estilo.container}>
             <View style={estilo.topo}>
                 <Text style={estilo.textoTopo}>Cadastro de Responsável</Text>
-                <TouchableOpacity style={estilo.botaoCadastrar} 
-                    onPress={()=> navigation.navigate('CadastrarResponsavel')}>
-                    <Text style={estilo.textoBotao}>+ Novo Responsável</Text>
-                </TouchableOpacity>
             </View>
-            
+
             <ScrollView>
                 <View style={estilo.itemLista}>
 
@@ -62,44 +102,52 @@ function CadastrarResponsavel({navigation}){
                     <Text style={estilo.responsavel}>Cargo</Text>
                     <Picker
                         selectedValue={cargo}
-                        onValueChange={(itemValue)=> {console.log("Cargo Selecionado:", itemValue); setCargo(itemValue)}}
+                        onValueChange={(itemValue) => { console.log("Cargo Selecionado:", itemValue); setCargo(itemValue) }}
                         style={estilo.input}
                     >
-                        <Picker.Item label="DEV_BACKEND" value="DEV_BACKEND"/>
-                        <Picker.Item label="DEV_FRONTEND" value="DEV_FRONTEND"/>
-                        <Picker.Item label="MANAGER" value="MANAGER"/>
-                        <Picker.Item label="QA" value="QA"/>
-                        <Picker.Item label="OUTROS" value="OUTROS"/>
+                        <Picker.Item label="DEV_BACKEND" value="DEV_BACKEND" />
+                        <Picker.Item label="DEV_FRONTEND" value="DEV_FRONTEND" />
+                        <Picker.Item label="MANAGER" value="MANAGER" />
+                        <Picker.Item label="QA" value="QA" />
+                        <Picker.Item label="OUTRO" value="OUTRO" />
                     </Picker>
 
-                    <Text style={estilo.responsavel}>Status</Text>  
+                    <Text style={estilo.responsavel}>Status</Text>
                     <Picker
                         selectedValue={status}
-                        onValueChange={(itemValue)=>{console.log("Status:",itemValue); setStatus(itemValue)}}
+                        onValueChange={(itemValue) => { console.log("Status:", itemValue); setStatus(itemValue) }}
                         style={estilo.input}
                     >
-                        <Picker.Item label="ATIVO" value="ATIVO"/>
-                        <Picker.Item label="INATIVO" value="INATIVO"/>
+                        <Picker.Item label="ATIVO" value="ATIVO" />
+                        <Picker.Item label="INATIVO" value="INATIVO" />
                     </Picker>
-                    
+
                     <Text style={estilo.responsavel}>Departamento</Text>
                     <Picker
                         selectedValue={departamento}
-                        onValueChange={(itemValue)=>{console.log("Departamento:",itemValue); setDepartamento(itemValue)}}
+                        onValueChange={(itemValue) => { console.log("Departamento:", itemValue); setDepartamento(itemValue) }}
                         style={estilo.input}
                     >
-                        <Picker.Item label="TI" value="TI"/>
-                        <Picker.Item label="FINANCEIRO" value="FINANCEIRO"/>
-                        <Picker.Item label="RH" value="RH"/>
-                        <Picker.Item label="ADMINISTRATIVO" value="ADMINISTRATIVO"/>
-                        <Picker.Item label="OUTRO" value="OUTRO"/>
+                        <Picker.Item label="TI" value="TI" />
+                        <Picker.Item label="FINANCEIRO" value="FINANCEIRO" />
+                        <Picker.Item label="RH" value="RH" />
+                        <Picker.Item label="ADMINISTRATIVO" value="ADMINISTRATIVO" />
+                        <Picker.Item label="OUTRO" value="OUTRO" />
                     </Picker>
-                </View>
-            </ScrollView>
 
+
+                </View>
+
+            </ScrollView>
+            <View style={estilo.caixaSalvar}>
+                <TouchableOpacity style={estilo.botaoSalvar}
+                    onPress={cadastrar}>
+                    <Text style={estilo.textoBotao}>Cadastrar Responsável</Text>
+                </TouchableOpacity>
+            </View>
         </View>
     );
-    
+
 }
 const estilo = StyleSheet.create({
     container: {
@@ -175,19 +223,24 @@ const estilo = StyleSheet.create({
         marginTop: 5,
     },
     botaoSalvar: {
-        flex: 1,
         height: 60,
-        width: 130,
-        marginBottom:10,
+        width: 220,
+        marginBottom: 10,
         backgroundColor: '#025E37',
         borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
     },
+    caixaSalvar: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 10
+    },
     textoBotao: {
         color: '#ffffff',
         fontSize: 14,
         fontWeight: '600',
+        textAlign: 'center',
     },
     rotulo: {
         fontSize: 18,
