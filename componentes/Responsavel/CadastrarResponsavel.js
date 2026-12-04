@@ -45,16 +45,9 @@ function CadastrarResponsavel({ navigation }) {
 
         } catch (error) {
 
-            console.log(
-                "Erro ao cadastrar responsável:",
-                error.response?.data || error.message
-            );
+            console.log("Erro ao cadastrar responsável:", error.response?.data || error.message);
 
-            Alert.alert(
-                "Erro",
-                error.response?.data?.mensagem ||
-                "Não foi possível cadastrar o responsável."
-            );
+            Alert.alert( "Erro", error.response?.data?.mensagem || "Não foi possível cadastrar o responsável.");
         }
     };
 

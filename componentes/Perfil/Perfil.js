@@ -59,10 +59,7 @@ function Perfil({ navigation }) {
             setDepartamento(responsavelAtualizado.departamento ?? '');
 
         } catch (error) {
-            console.log(
-                "Erro ao atualizar perfil:",
-                error.response?.data?.mensagem || error.message
-            );
+            console.log( "Erro ao atualizar perfil:", error.response?.data?.mensagem || error.message);
         }
     };
 
@@ -76,60 +73,47 @@ function Perfil({ navigation }) {
     const Informacao = ({ icone, titulo, valor }) => (
         <View style={estilo.item}>
             <View style={estilo.icone}>
-                <Ionicons
-                    name={icone}
-                    size={23}
-                    color="#2563eb"
-                />
+                <Ionicons name={icone} size={23} color="#2563eb" />
             </View>
 
             <View style={estilo.detalhes}>
                 <Text style={estilo.rotulo}>{titulo}</Text>
-                <Text style={estilo.valor}>
-                    {valor || "Não informado"}
-                </Text>
+                <Text style={estilo.valor}> {valor || "Não informado"} </Text>
             </View>
         </View>
     );
 
+    const logout = async () => {
+        try {
+            await AsyncStorage.multiRemove(['token', 'usuario']);
+
+            navigation.replace('Login');
+
+        } catch (error) {
+            console.log("Erro ao realizar logout:", error);
+        }
+    };
+
     return (
         <View style={estilo.container}>
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={estilo.conteudo}
-            >
-
-                {/* CABEÇALHO */}
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={estilo.conteudo}>
 
                 <View style={estilo.topo}>
 
-                    <Text style={estilo.titulo}>
-                        Meu Perfil
-                    </Text>
+                    <Text style={estilo.titulo}> Meu Perfil </Text>
 
                     <View style={estilo.fotoPerfil}>
                         {foto ? (
-                            <Image
-                                source={{ uri: foto }}
-                                style={estilo.imagemPerfil}
-                            />
+                            <Image source={{ uri: foto }} style={estilo.imagemPerfil}/>
                         ) : (
-                            <Ionicons
-                                name="person"
-                                size={48}
-                                color="#2563eb"
-                            />
+                            <Ionicons name="person" size={48} color="#2563eb"/>
                         )}
                     </View>
 
-                    <Text style={estilo.nome}>
-                        {nome}
-                    </Text>
+                    <Text style={estilo.nome}> {nome} </Text>
 
-                    <Text style={estilo.identificacao}>
-                        {cargo} {cargo && departamento ? " • " : ""} {departamento}
-                    </Text>
+                    <Text style={estilo.identificacao}> {cargo} {cargo && departamento ? " • " : ""} {departamento}</Text>
 
                     <View style={[
                         estilo.statusBadge,
@@ -138,87 +122,54 @@ function Perfil({ navigation }) {
                             : estilo.statusInativo
                     ]}>
                         <View style={estilo.statusPonto} />
-
-                        <Text style={estilo.statusTexto}>
-                            {status || "Não informado"}
-                        </Text>
+                        <Text style={estilo.statusTexto}> {status || "Não informado"} </Text>
                     </View>
 
                 </View>
-
-                {/* IDENTIFICAÇÃO */}
 
                 <View style={estilo.cartao}>
 
                     <View style={estilo.cabecalhoCartao}>
-                        <Text style={estilo.tituloSecao}>
-                            Informações pessoais
-                        </Text>
+                        <Text style={estilo.tituloSecao}> Informações pessoais </Text>
 
                         <View style={estilo.idBadge}>
-                            <Text style={estilo.idTexto}>
-                                ID #{id}
-                            </Text>
+                            <Text style={estilo.idTexto}> ID #{id} </Text>
                         </View>
                     </View>
 
-                    <Informacao
-                        icone="mail-outline"
-                        titulo="E-mail"
-                        valor={email}
-                    />
+                    <Informacao icone="mail-outline" titulo="E-mail" valor={email} />
 
-                    <Informacao
-                        icone="call-outline"
-                        titulo="Telefone"
-                        valor={telefone}
-                    />
+                    <Informacao icone="call-outline" titulo="Telefone" valor={telefone} />
 
-                    <Informacao
-                        icone="business-outline"
-                        titulo="Departamento"
-                        valor={departamento}
-                    />
+                    <Informacao icone="business-outline" titulo="Departamento" valor={departamento}/>
 
-                    <Informacao
-                        icone="briefcase-outline"
-                        titulo="Cargo"
-                        valor={cargo}
-                    />
+                    <Informacao icone="briefcase-outline" titulo="Cargo" valor={cargo} />
 
-                    <Informacao
-                        icone="shield-checkmark-outline"
-                        titulo="Situação da conta"
-                        valor={status}
-                    />
+                    <Informacao icone="shield-checkmark-outline" titulo="Situação da conta" valor={status} />
 
                 </View>
 
-                {/* AÇÕES */}
-
                 <View style={estilo.acoes}>
 
-                    <TouchableOpacity
-                        style={estilo.botaoEditar}
+                    <TouchableOpacity style={estilo.botaoEditar}
                         onPress={() => navigation.navigate(
                             'EditarResponsavel',
                             { item: responsavel }
                         )}
                         disabled={!responsavel}
                     >
-                        <Ionicons
-                            name="create-outline"
-                            size={21}
-                            color="#ffffff"
-                        />
+                        <Ionicons name="create-outline" size={21} color="#ffffff"/>
 
-                        <Text style={estilo.textoBotao}>
-                            Editar perfil
-                        </Text>
+                        <Text style={estilo.textoBotao}> Editar perfil </Text>
                     </TouchableOpacity>
 
                 </View>
 
+                <TouchableOpacity style={estilo.botaoSair} onPress={logout}>
+                    <Ionicons name="log-out-outline" size={21} color="#dc2626" />
+
+                    <Text style={estilo.textoBotaoSair}> Sair da conta </Text>
+                </TouchableOpacity>
             </ScrollView>
 
         </View>
@@ -421,6 +372,25 @@ const estilo = StyleSheet.create({
 
     textoBotao: {
         color: '#ffffff',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    botaoSair: {
+        width: '92%',
+        alignSelf: 'center',
+        height: 52,
+        backgroundColor: '#fee2e2',
+        borderRadius: 10,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 8,
+        marginTop: 12,
+        borderWidth: 1,
+        borderColor: '#fecaca',
+    },
+    textoBotaoSair: {
+        color: '#dc2626',
         fontSize: 16,
         fontWeight: 'bold',
     },

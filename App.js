@@ -8,6 +8,7 @@ import { TouchableOpacity } from 'react-native';
 import Home from "./componentes/Home/Home";
 import Perfil from './componentes/Perfil/Perfil';
 import Login from './componentes/Login/Login';
+import api from "./service/api.js";
 
 import ListarTarefas from "./componentes/Tarefa/ListarTarefas";
 import ListarTarefa from './componentes/Tarefa/ListarTarefa';
@@ -20,7 +21,7 @@ import ListarResponsavel from './componentes/Responsavel/ListarResponsavel';
 import EditarResponsavel from './componentes/Responsavel/EditarResponsavel';
 
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet} from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
@@ -60,18 +61,68 @@ function MyTabs() {
 }
 
 export default function App() {
+
+  const [rotaInicial, setRotaInicial] = useState(null);
+
+  useEffect(() => {
+    const verificarSessao = async () => {
+      try {
+        const token = await AsyncStorage.getItem('token');
+        const usuario = await AsyncStorage.getItem('usuario');
+
+        if (token && usuario) {
+
+          try {
+            await api.get('/responsaveis');
+
+            setRotaInicial('Main');
+
+          } catch (error) {
+
+            if ( error.response?.status === 401 || error.response?.status === 403) {
+              await AsyncStorage.multiRemove(['token', 'usuario']);
+              setRotaInicial('Login');
+
+            } else {
+              console.log( "Erro ao validar sessão:", error.response?.data?.mensagem || error.message);
+
+              setRotaInicial('Login');
+            }
+          }
+
+        } else {
+          setRotaInicial('Login');
+        }
+
+      } catch (error) {
+        console.log("Erro ao verificar sessão:", error);
+        setRotaInicial('Login');
+      }
+    };
+
+    verificarSessao();
+  }, []);
+
+  if (!rotaInicial) {
+    return (
+      <View style={estilo.carregamento}>
+        <ActivityIndicator size="large" color="#2563eb" />
+      </View>
+    );
+  }
+
   return (
     <NavigationContainer>
       <StatusBar style="light" backgroundColor="#2563eb" translucent={false} />
 
-      <Stack.Navigator initialRouteName='Login' screenOptions={{ headerShown: true }}>
+      <Stack.Navigator initialRouteName={rotaInicial} screenOptions={{ headerShown: true }}>
 
-        <Stack.Screen name='Main' component={MyTabs} options={{ headerShow: false}} />
+        <Stack.Screen name='Main' component={MyTabs} options={{ headerShow: false }} />
 
         <Stack.Screen
           name='Login'
           component={Login}
-          options={{headerShow: false}}
+          options={{ headerShow: false }}
         />
 
         <Stack.Screen name='ListarTarefa' component={ListarTarefa} options={{
@@ -142,4 +193,13 @@ export default function App() {
 
   );
 }
+
+const estilo = StyleSheet.create({
+  carregamento: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f2f4f7'
+  }
+});
 
