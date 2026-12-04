@@ -1,8 +1,8 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useState, useEffect } from "react";
 import api from "../../service/api.js";
-
-
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback } from "react";
 
 
 export default function ListarTarefas({ navigation }) {
@@ -24,9 +24,43 @@ export default function ListarTarefas({ navigation }) {
         }
     }
 
-    useEffect(() => {
-        buscarTarefa();
-    }, []);
+    const excluirTarefa = async (id) => {
+        try {
+
+            const resposta = await api.delete(`/tarefas/${id}`);
+
+            console.log(resposta.data.mensagem);
+
+            // Remove a tarefa da lista sem precisar buscar novamente
+            setTarefas((tarefasAtuais) =>
+                tarefasAtuais.filter((item) => item.id !== id)
+            );
+
+        } catch (error) {
+
+            console.log(
+                "Erro ao excluir tarefa:",
+                error.response?.data?.mensagem || error.message
+            );
+
+        }
+    };
+
+    const confirmarExclusao = (id) => {
+        const confirmar = window.confirm(
+            "Tem certeza que deseja excluir esta tarefa?"
+        );
+
+        if (confirmar) {
+            excluirTarefa(id);
+        }
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            buscarTarefa();
+        }, [])
+    );
 
     return (
         <View style={estilo.container}>
@@ -55,10 +89,9 @@ export default function ListarTarefas({ navigation }) {
                                     <TouchableOpacity style={estilo.botaoEditar} onPress={() => navigation.navigate('EditarTarefa', { item })}>
                                         <Text style={estilo.textoBotao}>Editar</Text>
                                     </TouchableOpacity>
-                                    <TouchableOpacity style={estilo.botaoExcluir}>
+                                    <TouchableOpacity style={estilo.botaoExcluir} onPress={() => confirmarExclusao(item.id)}>
                                         <Text style={estilo.textoBotao}>Excluir</Text>
                                     </TouchableOpacity>
-
                                 </View>
                             </View>
 

@@ -1,47 +1,100 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, Alert } from "react-native";
 import api from "../../service/api";
 import { Picker } from '@react-native-picker/picker';
 
-function EditarTarefa({ route }) {
-    const id = route.params.item.id;
+function EditarTarefa({ route, navigation }) {
 
-    const [tarefas, setTarefas] = useState([]);
+    const tarefa = route.params.item;
 
-    const [titulo, setTitulo] = useState();
-    const [descricao, setDescricao] = useState();
-    const [observacao, setObservacao] = useState();
-    const [preco, setPreco] = useState();
-    const [prioridade, setPrioridade] = useState();
-    const [dataLimite, setDataLimite] = useState();
-    const [status, setStatus] = useState();
-    const [responsavel, setResponsavel] = useState();
+    const id = tarefa.id;
 
-    const buscarTarefa = async () => {
+    const [titulo, setTitulo] = useState(tarefa.titulo || "");
+    const [descricao, setDescricao] = useState(tarefa.descricao || "");
+    const [observacao, setObservacao] = useState(tarefa.observacao || "");
+    const [preco, setPreco] = useState(String(tarefa.preco ?? ""));
+    const [prioridade, setPrioridade] = useState(tarefa.prioridade || "");
+    const [dataLimite, setDataLimite] = useState(
+        tarefa.dataLimite ? String(tarefa.dataLimite).substring(0, 10) : ""
+    );
+    const [status, setStatus] = useState(tarefa.status || "");
+    const [responsavel, setResponsavel] = useState(
+        String(tarefa.id_responsavel ?? tarefa.responsavel?.id ?? "")
+    );
+
+    const [responsaveis, setResponsaveis] = useState([]);
+
+    const buscarResponsaveis = async () => {
         try {
-            const resposta = await api.get(`/tarefa/${id}`);
-            const respTarefa = resposta.data.tarefa;
+            const resposta = await api.get("/responsaveis");
 
-            setTarefas(respTarefa);
-            console.log(respTarefa);
-            setTitulo(respTarefa.titulo);
-            setDescricao(respTarefa.descricao);
-            setResponsavel(respTarefa.responsavel.nome);
+            setResponsaveis(resposta.data);
+
+            console.log("Responsáveis carregados:", resposta.data);
 
         } catch (error) {
-            console.log("Erro ao buscar serviço: " + error.response.data.erro);
+            console.log(
+                "Erro ao buscar responsáveis:",
+                error.response?.data?.mensagem || error.message
+            );
         }
-
-        //implmentar o finlay
-    }
+    };
 
     useEffect(() => {
-        buscarTarefa();
+        buscarResponsaveis();
     }, []);
 
     const atualizar = async () => {
-        console.log("Atualizar")
-    }
+
+        if (
+            !titulo.trim() ||
+            !descricao.trim() ||
+            !prioridade ||
+            !responsavel
+        ) {
+            Alert.alert("Atenção", "Preencha os campos obrigatórios.");
+            return;
+        }
+
+        try {
+
+            const dadosTarefa = {
+                titulo,
+                descricao,
+                observacao,
+                preco: preco ? Number(preco) : 0,
+                prioridade,
+                dataLimite: dataLimite || null,
+                status,
+                id_responsavel: Number(responsavel)
+            };
+
+            const resposta = await api.put(
+                `/tarefas/${id}`,
+                dadosTarefa
+            );
+
+            console.log("Tarefa atualizada:", resposta.data);
+
+            console.log("Tarefa atualizada com sucesso!");
+
+            navigation.goBack();
+
+        } catch (error) {
+
+            console.log(
+                "Erro ao atualizar tarefa:",
+                error.response?.data || error.message
+            );
+
+            Alert.alert(
+                "Erro",
+                error.response?.data?.mensagem ||
+                "Não foi possível atualizar a tarefa."
+            );
+
+        }
+    };
 
     return (
         <View style={estilo.container}>
@@ -93,9 +146,9 @@ function EditarTarefa({ route }) {
                         onValueChange={(itemValue) => { console.log("Prioridade Selecioanda:", prioridade); setPrioridade(itemValue) }}
                         style={estilo.input}
                     >
-                        <Picker.item label="ALTA" value="ALTA" />
-                        <Picker.item label="MEDIA" value="MEDIA" />
-                        <Picker.item label="BAIXA" value="BAIXA" />
+                        <Picker.Item label="ALTA" value="ALTA" />
+                        <Picker.Item label="MÉDIA" value="MÉDIA" />
+                        <Picker.Item label="BAIXA" value="BAIXA" />
                     </Picker>
 
                     <Text style={estilo.rotulo}>Data Limite:</Text>
@@ -113,15 +166,33 @@ function EditarTarefa({ route }) {
                     >
                         <Picker.Item label="PENDENTE" value="PENDENTE" />
                         <Picker.Item label="EM_ANDAMENTO" value="EM_ANDAMENTO" />
-                        <Picker.Item label="CONCLUIDA" value="CONCLUIDA" />
+                        <Picker.Item label="CONCLUÍDO" value="CONCLUIDO" />
                     </Picker>
 
-                    <Text style={estilo.rotulo}>Responsavel:</Text>
-                    <TextInput
-                        value={responsavel}
-                        onChangeText={setResponsavel}
+
+                    <Text style={estilo.rotulo}>Responsável:</Text>
+
+                    <Picker
+                        selectedValue={responsavel}
+                        onValueChange={(itemValue) => {
+                            setResponsavel(itemValue);
+                            console.log("ID do responsável selecionado:", itemValue);
+                        }}
                         style={estilo.input}
-                    />
+                    >
+                        <Picker.Item
+                            label="Selecione um responsável"
+                            value=""
+                        />
+
+                        {responsaveis.map((item) => (
+                            <Picker.Item
+                                key={item.id}
+                                label={item.nome}
+                                value={String(item.id)}
+                            />
+                        ))}
+                    </Picker>
 
                     <View style={estilo.acao}>
                         <TouchableOpacity onPress={atualizar} style={estilo.botaoSalvar}>
